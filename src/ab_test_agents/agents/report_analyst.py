@@ -29,8 +29,8 @@ Instructions:
    - Control (A) vs. Treatment (B) descriptions
    - Primary metric + secondary/guardrail metrics
    - Impacted persona IDs and priority score (1-10)
-4. Write a comprehensive, well-structured markdown report to `/reports/consolidated_ab_report.md` using `write_file`.
-5. Return the final structured `ConsolidatedABReport` matching `report_markdown_path="/reports/consolidated_ab_report.md"`.
+4. Write a comprehensive, well-structured markdown report in **English** to `/reports/consolidated_ab_report.md` using `write_file` (quote short non-English UI labels alongside English translations when needed).
+5. Return the final structured `ConsolidatedABReport` in **English** matching `report_markdown_path="/reports/consolidated_ab_report.md"`.
 """
 
 

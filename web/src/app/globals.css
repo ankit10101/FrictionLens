@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+:root {
+  /* Dark theme is the default */
+  color-scheme: dark;
+
+  --bg-canvas: #0b0f17;
+  --bg-surface: #121826;
+  --bg-subtle: #182032;
+  --bg-muted: #243047;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+  --accent-text: #090d16;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+
+  --scrollbar-track: #0b0f17;
+  --scrollbar-thumb: #334155;
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-muted: #e2e8f0;
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.09);
+    --accent-text: #ffffff;
+
+    --success: #15803d;
+    --success-soft: rgba(21, 128, 61, 0.1);
+    --warning: #b45309;
+    --warning-soft: rgba(180, 83, 9, 0.1);
+    --danger: #b91c1c;
+    --danger-soft: rgba(185, 28, 28, 0.1);
+
+    --scrollbar-track: #e2e8f0;
+    --scrollbar-thumb: #94a3b8;
+  }
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* High-contrast accessible focus ring */
+:where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -4rem;
+  z-index: 50;
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+/* Tablist active indicator using border on pseudo-element */
+[role="tablist"] {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.5rem;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+[role="tab"] {
+  position: relative;
+  flex: none;
+  min-block-size: 44px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+[role="tab"]:hover {
+  color: var(--text-primary);
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--accent);
+}
+
+/* Native dialog scroll containment & backdrop */
+dialog.app-dialog {
+  margin: auto;
+  max-inline-size: min(46rem, calc(100vw - 2rem));
+  inline-size: 100%;
+  max-block-size: min(88dvh, 52rem);
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.5);
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  background: rgba(5, 8, 15, 0.72);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Validate inputs only after user interaction */
+.validated-control:is(:user-invalid) {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+.validated-control:is(:user-valid) {
+  border-color: var(--success);
+}
+
+.field-error {
+  display: none;
+  color: var(--danger);
+  font-size: 0.875rem;
+  margin-block-start: 0.35rem;
+}
+
+.validated-control:is(:user-invalid) ~ .field-error {
+  display: block;
+}
+
+/* Responsive container-aware table */
+.table-scroll-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+}
+
+.ab-table {
+  inline-size: 100%;
+  min-inline-size: 44rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.ab-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--bg-subtle);
+  border-block-end: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ab-table th:not(:has(> button)) {
+  padding: 0.75rem 1rem;
+}
+
+.ab-table th > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 0.65rem 1rem;
+  background: transparent;
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.ab-table th > button:hover {
+  color: var(--text-primary);
+  background: var(--bg-muted);
+}
+
+.ab-table tbody td,
+.ab-table tbody th {
+  padding: 0.9rem 1rem;
+  border-block-end: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.ab-table tbody tr:last-child td,
+.ab-table tbody tr:last-child th {
+  border-block-end: none;
+}
+
+.ab-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+/* Markdown prose formatting */
+.markdown-prose h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-block: 0 0.85rem;
+}
+
+.markdown-prose h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin-block: 1.35rem 0.65rem;
+  padding-block-end: 0.35rem;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.markdown-prose h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-block: 1rem 0.35rem;
+}
+
+.markdown-prose p {
+  margin-block: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.markdown-prose ul,
+.markdown-prose ol {
+  padding-inline-start: 1.35rem;
+  margin-block: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.markdown-prose li {
+  margin-block: 0.25rem;
+}
+
+.markdown-prose strong {
+  color: var(--text-primary);
+}
+
+.markdown-prose code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--bg-subtle);
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--border-subtle);
+}
+
+.markdown-prose hr {
+  border: none;
+  border-block-start: 1px solid var(--border-subtle);
+  margin-block: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

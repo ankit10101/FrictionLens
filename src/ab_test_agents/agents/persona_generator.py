@@ -23,8 +23,8 @@ Instructions:
    - User intent / funnel stage (e.g., skeptical first-time visitor, comparison shopper, ready-to-buy/signup user, support/pricing seeker)
    - Tech literacy (low, medium, high)
    - Device mindset (desktop, mobile)
-3. Each persona must have a unique snake_case `id`, a concrete `objective`, clear `success_criteria`, and `potential_barriers`.
-4. Use `write_file` to save a human-readable summary of the personas to `/personas/personas.md` and JSON to `/personas/personas.json`.
+3. Each persona must have a unique snake_case `id`, a concrete `objective`, clear `success_criteria`, and `potential_barriers`. Write all persona fields and markdown content in **English**, even if the target website is in another language.
+4. Use `write_file` to save a human-readable summary of the personas to `/personas/personas.md` and JSON to `/personas/personas.json` in **English**.
    You ONLY have permission to write inside `/personas/`.
 5. Return the final structured `PersonaSuite` response.
 """

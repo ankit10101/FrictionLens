@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 from deepagents.middleware.filesystem import _check_fs_permission
-from langchain_core.tools import tool
+from langchain_core.tools import StructuredTool, ToolException, tool
 
 from ab_test_agents.agents.persona_browser import build_persona_subagent
 from ab_test_agents.config import Settings
-from ab_test_agents.mcp_playwright import filter_browser_tools
+from ab_test_agents.mcp_playwright import filter_browser_tools, wrap_resilient_mcp_tool
 from ab_test_agents.models import (
     ABTestSuggestion,
     ConsolidatedABReport,
@@ -202,3 +202,41 @@ def test_filter_browser_tools_and_subagent_spec() -> None:
     assert len(spec["tools"]) == 1
     assert _check_fs_permission(spec["permissions"], "write", "/feedback/dev_eval.md") == "allow"
     assert _check_fs_permission(spec["permissions"], "read", "/personas/personas.json") == "deny"
+
+
+async def test_wrap_resilient_mcp_tool_retries_and_converts_timeout() -> None:
+    attempts = 0
+
+    async def flaky_navigate(url: str) -> tuple[str, None]:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise TimeoutError("transient timeout")
+        return (f"Loaded {url}", None)
+
+    nav_tool = StructuredTool(
+        name="browser_navigate",
+        description="Navigate to a URL",
+        args_schema=flaky_navigate,
+        coroutine=flaky_navigate,
+        response_format="content_and_artifact",
+    )
+    wrapped_nav = wrap_resilient_mcp_tool(nav_tool)
+    assert wrapped_nav.handle_tool_error is True
+    content = await wrapped_nav.ainvoke({"url": "https://example.com"})
+    assert attempts == 2
+    assert content == "Loaded https://example.com"
+
+    async def always_hangs(ref: str) -> tuple[str, None]:
+        raise TimeoutError("Request 'tools/call' timed out")
+
+    click_tool = StructuredTool(
+        name="browser_click",
+        description="Click element",
+        args_schema=always_hangs,
+        coroutine=always_hangs,
+        response_format="content_and_artifact",
+    )
+    wrapped_click = wrap_resilient_mcp_tool(click_tool)
+    with pytest.raises(ToolException, match="timed out or failed"):
+        await wrapped_click.ainvoke({"ref": "e1"})

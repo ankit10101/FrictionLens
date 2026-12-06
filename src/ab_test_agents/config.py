@@ -51,8 +51,8 @@ class Settings(BaseModel):
     default_num_personas: int = Field(default=4, ge=1, le=20)
     max_concurrency: int = Field(default=2, ge=1, le=10)
     persona_recursion_limit: int = Field(default=45, ge=10, le=200)
-    mcp_tool_timeout_seconds: float = Field(default=60.0, ge=5.0, le=300.0)
-    persona_timeout_seconds: float = Field(default=240.0, ge=30.0, le=1800.0)
+    mcp_tool_timeout_seconds: float = Field(default=90.0, ge=5.0, le=300.0)
+    persona_timeout_seconds: float = Field(default=360.0, ge=30.0, le=1800.0)
 
     def resolve_playwright_mcp_url(self) -> str:
         """Resolve the Azure Playwright Workspaces remote MCP server URL."""
@@ -105,8 +105,8 @@ def load_settings() -> Settings:
         default_num_personas=int(os.getenv("AB_DEFAULT_NUM_PERSONAS", "4")),
         max_concurrency=int(os.getenv("AB_MAX_CONCURRENCY", "2")),
         persona_recursion_limit=int(os.getenv("AB_PERSONA_RECURSION_LIMIT", "45")),
-        mcp_tool_timeout_seconds=float(os.getenv("AB_MCP_TOOL_TIMEOUT_SECONDS", "60")),
-        persona_timeout_seconds=float(os.getenv("AB_PERSONA_TIMEOUT_SECONDS", "240")),
+        mcp_tool_timeout_seconds=float(os.getenv("AB_MCP_TOOL_TIMEOUT_SECONDS", "90")),
+        persona_timeout_seconds=float(os.getenv("AB_PERSONA_TIMEOUT_SECONDS", "360")),
     )
 
 

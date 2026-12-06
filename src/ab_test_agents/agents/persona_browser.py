@@ -56,9 +56,10 @@ Browsing & Documentation Rules:
    - If you encounter a payment checkout, account creation requiring real personal data, or CAPTCHA, STOP before submitting real data and record what happened.
    - Do not get stuck in infinite loops; if a path fails after 2-3 attempts, try an alternative navigation path or note the blocker.
 3. As you browse, write detailed, candid first-person feedback and pain points to `{feedback_path}` using `write_file`.
+   - Always write ALL feedback, headings, journey logs, pain points, and structured output fields in **English**, even when the target website is in another language (keep short original UI labels in parentheses or quotes alongside their English translation).
    - You ONLY have filesystem access to `{feedback_path}`. Do not attempt to read or write any other path.
    - Include: Step-by-step journey log, specific pain points (with page URL, severity, and exact UI evidence), positive highlights, and whether your objective succeeded.
-4. Finally, return the structured `PersonaSessionResult` matching `feedback_markdown_path="{feedback_path}"`.
+4. Finally, return the structured `PersonaSessionResult` in **English**, matching `feedback_markdown_path="{feedback_path}"`.
 """
 
     return SubAgent(

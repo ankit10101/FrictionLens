@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastmcp.client import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from langchain.mcp import MCPAdapter
-from langchain_core.tools import BaseTool
+from langchain_core.tools import BaseTool, StructuredTool, ToolException
+
+_RETRYABLE_TOOL_KEYWORDS = ("navigate", "snapshot", "screenshot", "wait", "console", "network")
 
 
 def filter_browser_tools(tools: list[BaseTool]) -> list[BaseTool]:
@@ -23,13 +27,55 @@ def filter_browser_tools(tools: list[BaseTool]) -> list[BaseTool]:
     return safe_tools
 
 
+def wrap_resilient_mcp_tool(tool: BaseTool) -> BaseTool:
+    """Wrap an MCP StructuredTool so timeouts/transport errors return ToolException cleanly.
+
+    Idempotent navigation/read actions retry once after a short backoff before failing over
+    to a structured ToolException message so the persona agent can log UX latency/blockers
+    instead of crashing the entire subagent session.
+    """
+    if not isinstance(tool, StructuredTool) or tool.coroutine is None:
+        return tool
+
+    orig_coro = tool.coroutine
+    can_retry = any(kw in tool.name.lower() for kw in _RETRYABLE_TOOL_KEYWORDS)
+    max_attempts = 2 if can_retry else 1
+
+    async def resilient_coro(**kwargs: Any) -> Any:
+        last_exc: Exception | None = None
+        for attempt in range(1, max_attempts + 1):
+            try:
+                return await orig_coro(**kwargs)
+            except ToolException:
+                raise
+            except Exception as exc:  # noqa: BLE001 - convert transport/timeout errors for agent recovery
+                last_exc = exc
+                if attempt < max_attempts:
+                    await asyncio.sleep(1.5)
+                    continue
+                raise ToolException(
+                    f"Browser action '{tool.name}' timed out or failed ({exc}). "
+                    "If the page or button is slow or unresponsive, record this as a UX/performance "
+                    "pain point, run browser_snapshot to inspect the current state, try an alternative "
+                    "path, or write your feedback markdown and conclude."
+                ) from exc
+        raise ToolException(f"Browser action '{tool.name}' failed: {last_exc}")
+
+    return tool.model_copy(
+        update={
+            "coroutine": resilient_coro,
+            "handle_tool_error": True,
+        }
+    )
+
+
 @asynccontextmanager
 async def open_azure_playwright_mcp(
     mcp_url: str,
     access_token: str,
     *,
     read_only_snapshot: bool = False,
-    tool_timeout_seconds: float = 60.0,
+    tool_timeout_seconds: float = 90.0,
 ) -> AsyncIterator[list[BaseTool]]:
     """Open an isolated Azure Playwright Workspaces MCP session and yield LangChain tools.
 
@@ -48,10 +94,9 @@ async def open_azure_playwright_mcp(
     )
     client = Client(transport, timeout=tool_timeout_seconds)
     async with MCPAdapter(client) as adapter:
-        tools = filter_browser_tools(await adapter.list_tools())
+        tools = [wrap_resilient_mcp_tool(t) for t in filter_browser_tools(await adapter.list_tools())]
         if read_only_snapshot:
-            read_only_names = ("navigate", "snapshot", "screenshot", "wait", "console", "network")
             tools = [
-                t for t in tools if any(allowed in t.name.lower() for allowed in read_only_names)
+                t for t in tools if any(allowed in t.name.lower() for allowed in _RETRYABLE_TOOL_KEYWORDS)
             ]
         yield tools
