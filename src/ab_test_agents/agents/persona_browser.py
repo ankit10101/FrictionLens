@@ -9,8 +9,8 @@ from deepagents.backends import FilesystemBackend
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.tools import BaseTool
 
-from ..models import PersonaSessionResult, UserPersona
-from ..permissions import persona_browser_permissions, sanitize_persona_id
+from ..core.models import PersonaSessionResult, UserPersona
+from ..core.permissions import persona_browser_permissions, sanitize_persona_id
 
 
 def _coordinator_deny_all_permissions() -> list[FilesystemPermission]:

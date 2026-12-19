@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Python Backend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Set up Python & install dependencies
+        run: uv sync --locked
+      - name: Run unit tests
+        run: uv run pytest -v
+
+  frontend-checks:
+    name: Next.js Dashboard Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        run: pnpm --dir web install --frozen-lockfile
+      - name: TypeScript typecheck
+        run: pnpm --dir web exec tsc --noEmit
+      - name: ESLint
+        run: pnpm --dir web lint
+      - name: Production build
+        run: pnpm --dir web build

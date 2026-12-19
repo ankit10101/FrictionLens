@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   Activity,
   AlertCircle,
@@ -23,12 +23,12 @@ import {
   X,
 } from "lucide-react";
 import type { LiveJobState, RunDetail, RunSummary } from "@/lib/types";
-import { AbTestTableAndModal } from "./AbTestTableAndModal";
+import { AbTestTableAndModal } from "@/components/results/AbTestTableAndModal";
+import { PainPointsExplorer } from "@/components/results/PainPointsExplorer";
+import { PersonaExplorer } from "@/components/results/PersonaExplorer";
+import { RawArtifactsView } from "@/components/results/RawArtifactsView";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NewAuditDialog } from "./NewAuditDialog";
-import { PainPointsExplorer } from "./PainPointsExplorer";
-import { PersonaExplorer } from "./PersonaExplorer";
-import { RawArtifactsView } from "./RawArtifactsView";
-import { ThemeToggle } from "./ThemeToggle";
 
 interface DashboardShellProps {
   initialRuns: RunSummary[];
@@ -58,23 +58,28 @@ function formatDeterministicUtc(iso: string): string {
   }
 }
 
-function FormattedDate({ iso }: { iso: string }) {
-  const [text, setText] = useState(() => formatDeterministicUtc(iso));
+const noopSubscribe = () => () => {};
 
-  useEffect(() => {
+function FormattedDate({ iso }: { iso: string }) {
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+
+  let text = formatDeterministicUtc(iso);
+  if (hydrated) {
     try {
-      setText(
-        new Intl.DateTimeFormat(undefined, {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }).format(new Date(iso))
-      );
+      text = new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(iso));
     } catch {
-      // keep fallback
+      // keep UTC fallback
     }
-  }, [iso]);
+  }
 
   return <time dateTime={iso}>{text}</time>;
 }

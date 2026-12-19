@@ -9,16 +9,16 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from .agents.persona_browser import (
+from ..agents.persona_browser import (
     format_fallback_feedback_markdown,
     run_persona_browsing_session,
 )
-from .agents.persona_generator import generate_personas
-from .agents.report_analyst import generate_consolidated_report
-from .config import Settings, create_azure_credential, create_foundry_chat_model
-from .mcp_playwright import open_azure_playwright_mcp
-from .models import ConsolidatedABReport, PersonaSessionResult, PersonaSuite, UserPersona
-from .permissions import create_run_backend, sanitize_persona_id
+from ..agents.persona_generator import generate_personas
+from ..agents.report_analyst import generate_consolidated_report
+from ..core.config import Settings, create_azure_credential, create_foundry_chat_model
+from ..core.models import ConsolidatedABReport, PersonaSessionResult, PersonaSuite, UserPersona
+from ..core.permissions import create_run_backend, sanitize_persona_id
+from ..integrations.playwright_mcp import open_azure_playwright_mcp
 
 
 class PipelineRunResult(BaseModel):

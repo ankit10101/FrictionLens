@@ -1,7 +1,7 @@
 [project]
 name = "ab-test-multi-agent"
 version = "0.1.0"
-description = "Multi-agent UX & A/B testing system using LangChain DeepAgents, Azure AI Foundry, and Azure Playwright Workspaces MCP"
+description = "FrictionLens: Multi-agent UX & A/B testing studio using LangChain DeepAgents, Azure AI Foundry, and Azure Playwright Workspaces MCP"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
@@ -33,3 +33,4 @@ packages = ["src/ab_test_agents"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+pythonpath = ["src"]

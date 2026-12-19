@@ -6,8 +6,8 @@ import argparse
 import asyncio
 import sys
 
-from .config import load_settings
-from .orchestrator import run_ab_test_pipeline
+from .core.config import load_settings
+from .pipeline.orchestrator import run_ab_test_pipeline
 
 
 def build_parser() -> argparse.ArgumentParser:

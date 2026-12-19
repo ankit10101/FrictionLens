@@ -10,8 +10,8 @@ from deepagents.backends import FilesystemBackend
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.tools import BaseTool
 
-from ..models import PersonaSuite
-from ..permissions import persona_generator_permissions, sanitize_persona_id
+from ..core.models import PersonaSuite
+from ..core.permissions import persona_generator_permissions, sanitize_persona_id
 
 PERSONA_GENERATOR_SYSTEM_PROMPT = """You are a senior UX Researcher and Conversion Strategist.
 

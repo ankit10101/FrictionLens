@@ -8,8 +8,8 @@ from deepagents import create_deep_agent
 from deepagents.backends import FilesystemBackend
 from langchain_core.language_models.chat_models import BaseChatModel
 
-from ..models import ConsolidatedABReport, PersonaSessionResult, PersonaSuite
-from ..permissions import report_analyst_permissions
+from ..core.models import ConsolidatedABReport, PersonaSessionResult, PersonaSuite
+from ..core.permissions import report_analyst_permissions
 
 REPORT_ANALYST_SYSTEM_PROMPT = """You are a Principal Product Analyst and Experimentation (A/B Testing) Lead.
 
