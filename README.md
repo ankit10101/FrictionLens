@@ -2,7 +2,9 @@
 
 **AI Multi-Agent UX Auditing & A/B Experimentation Studio**
 
-> **Demo Video:** [Watch the 4-Minute Solution Demo](https://youtu.be/YOUR_DEMO_VIDEO_ID) *(replace with your hosted demo video URL)*
+> **Demo Video:** 
+
+https://github.com/user-attachments/assets/f4915f6a-4ba8-4f8e-9d55-ac67d7ece254
 
 ---
 
